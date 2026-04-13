@@ -3,35 +3,31 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>ECO-MEMORY: PRISM ULTIMATE</title>
+    <title>ECO MEMORY</title>
     <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;500;700&display=swap" rel="stylesheet">
+    
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+
     <style>
         :root {
             --glass: rgba(255, 255, 255, 0.05);
             --glass-border: rgba(255, 255, 255, 0.15);
             --font-tech: 'Orbitron', sans-serif;
             --font-ui: 'Rajdhani', sans-serif;
+            --realm-color: #ffffff; 
         }
 
         * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
         body {
-            margin: 0; height: 100vh;
-            background: #050505;
-            font-family: var(--font-ui);
-            overflow: hidden;
-            color: white;
-            transition: background 1.5s ease, filter 0.5s ease;
+            margin: 0; height: 100vh; background: #050505; font-family: var(--font-ui);
+            overflow: hidden; color: white; transition: background 1.5s ease, filter 0.5s ease;
         }
 
         /* --- SCENERY ENGINE --- */
-        #scenery-layer {
-            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
-            z-index: 0; pointer-events: none;
-            transition: opacity 1s;
-        }
+        #scenery-layer { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; transition: opacity 1s; }
         
-        /* Realms */
         body[data-realm="bloom"] { background: linear-gradient(135deg, #0f2027, #203a43, #2c5364); animation: aurora 10s infinite alternate; }
         body[data-realm="zenith"] { background: linear-gradient(180deg, #2980B9, #6DD5FA, #FFFFFF); }
         body[data-realm="flow"] { background: linear-gradient(180deg, #1c92d2, #f2fcfe); }
@@ -40,124 +36,115 @@
         body[data-realm="eclipse"] { background: radial-gradient(circle, #2b2b2b, #000000); }
         body[data-realm="odyssey"] { background: linear-gradient(135deg, #3a1c71, #d76d77, #ffaf7b); }
         body[data-realm="love"] { background: radial-gradient(circle, #500000, #1a0500); }
-
+        body[data-realm="mugen"] { background: radial-gradient(circle, #1a0000, #000000); }
+        body[data-realm="schrodinger"] { background: linear-gradient(45deg, #001111, #000000); }
         @keyframes aurora { 0% { background-position: 0% 50%; } 100% { background-position: 100% 50%; } }
 
         #fx-canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
         .vignette { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: radial-gradient(circle, transparent 50%, black 150%); z-index: 2; pointer-events: none; }
 
         /* --- UI --- */
-        .app {
-            position: relative; z-index: 10; width: 100%; height: 100%;
-            display: flex; flex-direction: column; align-items: center;
-        }
+        .app { position: relative; z-index: 10; width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; }
 
-        .header {
-            width: 100%; padding: 20px;
-            display: flex; justify-content: space-between; align-items: center;
-            max-width: 1000px;
+        .header { width: 100%; padding: 20px; display: flex; justify-content: space-between; align-items: center; max-width: 1200px; }
+        .logo { font-family: var(--font-tech); font-weight: 900; font-size: 22px; background: linear-gradient(90deg, #fff, var(--realm-color)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; text-shadow: 0 0 20px rgba(255,255,255,0.3); transition: 0.5s; }
+        
+        .header-controls { display: flex; gap: 15px; align-items: center; }
+        
+        .rank-btn {
+            background: rgba(0, 242, 254, 0.1); border: 1px solid #00f2fe; color: #00f2fe;
+            padding: 8px 15px; border-radius: 8px; font-family: var(--font-tech); font-size: 12px; font-weight: 700;
+            cursor: pointer; transition: 0.3s; box-shadow: 0 0 10px rgba(0, 242, 254, 0.2);
+            display: flex; align-items: center; gap: 8px; letter-spacing: 1px;
         }
-        .logo {
-            font-family: var(--font-tech); font-weight: 900; font-size: 22px;
-            background: linear-gradient(90deg, #fff, #aaa); -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-            text-shadow: 0 0 20px rgba(255,255,255,0.3);
-        }
+        .rank-btn:hover { background: rgba(0, 242, 254, 0.3); box-shadow: 0 0 20px rgba(0, 242, 254, 0.5); transform: translateY(-2px); }
 
-        .hud-pill {
-            background: rgba(0,0,0,0.5); border: 1px solid var(--glass-border);
-            padding: 8px 20px; border-radius: 50px;
-            font-size: 14px; font-weight: 700; letter-spacing: 1px;
-            backdrop-filter: blur(10px); display: flex; gap: 10px; align-items: center;
-        }
-        .hud-dot { width: 8px; height: 8px; background: #0f0; border-radius: 50%; box-shadow: 0 0 10px #0f0; }
+        .hud-pill { background: rgba(0,0,0,0.6); border: 1px solid var(--realm-color); padding: 8px 20px; border-radius: 50px; font-size: 14px; font-weight: 700; letter-spacing: 1px; backdrop-filter: blur(10px); display: flex; gap: 10px; align-items: center; box-shadow: 0 0 15px rgba(255,255,255,0.1); transition: 0.5s; }
+        .hud-dot { width: 8px; height: 8px; background: var(--realm-color); border-radius: 50%; box-shadow: 0 0 10px var(--realm-color); transition: 0.5s; }
 
         /* --- MENU --- */
-        #menu-screen { flex: 1; display: flex; align-items: center; justify-content: center; width: 100%; overflow-y: auto; }
-        .mode-scroll {
-            display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px;
-            max-width: 1000px; width: 95%; padding: 40px 10px;
-        }
-        @media (max-width: 900px) { .mode-scroll { grid-template-columns: repeat(2, 1fr); } }
+        #menu-screen { flex: 1; display: flex; flex-direction: column; align-items: center; width: 100%; overflow-y: auto; padding-top: 20px; }
+        
+        .player-tag { font-family: var(--font-tech); color: #aaa; margin-bottom: 10px; letter-spacing: 2px; font-size: 12px; text-transform: uppercase;}
+        
+        .mode-scroll { display: grid; grid-template-columns: repeat(5, 1fr); gap: 20px; max-width: 1200px; width: 95%; padding: 20px 10px 40px; }
+        @media (max-width: 1100px) { .mode-scroll { grid-template-columns: repeat(3, 1fr); } }
+        @media (max-width: 600px) { .mode-scroll { grid-template-columns: repeat(2, 1fr); } }
 
         .realm-card {
-            background: linear-gradient(145deg, rgba(255,255,255,0.08), rgba(255,255,255,0.02));
-            border: 1px solid var(--glass-border);
+            background: linear-gradient(145deg, rgba(255,255,255,0.05), rgba(0,0,0,0.5));
             border-radius: 16px; padding: 20px; text-align: center; cursor: pointer;
-            transition: 0.3s; position: relative; overflow: hidden; backdrop-filter: blur(5px);
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1); 
+            position: relative; overflow: hidden; backdrop-filter: blur(8px);
             min-height: 160px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+            border: 1px solid rgba(255,255,255,0.1);
         }
-        .realm-card:hover { transform: translateY(-8px); border-color: rgba(255,255,255,0.5); background: rgba(255,255,255,0.1); }
-        
-        .card-odyssey { border: 1px solid #c471ed; box-shadow: 0 0 15px rgba(196, 113, 237, 0.2); }
-        .card-love { border: 1px solid #ff0040; box-shadow: 0 0 15px rgba(255, 0, 0, 0.2); }
+        .realm-card:hover { transform: translateY(-8px); filter: brightness(1.3); }
 
-        .realm-icon { font-size: 36px; margin-bottom: 10px; }
-        .realm-title { font-family: var(--font-tech); font-size: 13px; font-weight: 700; color: #fff; margin-bottom: 5px; }
+        .card-mugen       { border-color: #ff0044; box-shadow: 0 0 25px rgba(255, 0, 68, 0.4), inset 0 0 15px rgba(255, 0, 68, 0.1); }
+        .card-schrodinger { border-color: #00ffff; box-shadow: 0 0 25px rgba(0, 255, 255, 0.4), inset 0 0 15px rgba(0, 255, 255, 0.1); }
+        .card-odyssey     { border-color: #c471ed; box-shadow: 0 0 25px rgba(196, 113, 237, 0.4), inset 0 0 15px rgba(196, 113, 237, 0.1); }
+        .card-love        { border-color: #ff0040; box-shadow: 0 0 25px rgba(255, 0, 64, 0.4), inset 0 0 15px rgba(255, 0, 64, 0.1); }
+        .card-flow        { border-color: #00f2fe; box-shadow: 0 0 25px rgba(0, 242, 254, 0.4), inset 0 0 15px rgba(0, 242, 254, 0.1); }
+        .card-quake       { border-color: #f39c12; box-shadow: 0 0 25px rgba(243, 156, 18, 0.4), inset 0 0 15px rgba(243, 156, 18, 0.1); }
+        .card-wildfire    { border-color: #ff4d4d; box-shadow: 0 0 25px rgba(255, 77, 77, 0.4), inset 0 0 15px rgba(255, 77, 77, 0.1); }
+        .card-eclipse     { border-color: #ffffff; box-shadow: 0 0 25px rgba(255, 255, 255, 0.3), inset 0 0 15px rgba(255, 255, 255, 0.1); }
+        .card-bloom       { border-color: #76b852; box-shadow: 0 0 25px rgba(118, 184, 82, 0.4), inset 0 0 15px rgba(118, 184, 82, 0.1); }
+        .card-zenith      { border-color: #56CCF2; box-shadow: 0 0 25px rgba(86, 204, 242, 0.4), inset 0 0 15px rgba(86, 204, 242, 0.1); }
+
+        .realm-icon { font-size: 36px; margin-bottom: 10px; text-shadow: 0 0 10px rgba(255,255,255,0.3); }
+        .realm-title { font-family: var(--font-tech); font-size: 13px; font-weight: 700; color: #fff; margin-bottom: 5px; letter-spacing: 1px;}
         .realm-desc { font-size: 10px; opacity: 0.7; text-transform: uppercase; font-weight: 500; }
 
-        /* --- GRID & CARDS --- */
+        /* --- GAME SCREEN --- */
         #game-screen { display: none; flex-direction: column; align-items: center; justify-content: center; flex: 1; width: 100%; }
 
         .grid-frame {
-            background: rgba(0,0,0,0.3); padding: 15px; border-radius: 20px;
-            border: 1px solid var(--glass-border); backdrop-filter: blur(15px);
-            transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            background: rgba(0,0,0,0.4); padding: 15px; border-radius: 20px; border: 1px solid var(--realm-color); backdrop-filter: blur(15px);
+            box-shadow: 0 0 30px rgba(0,0,0,0.5), inset 0 0 20px rgba(255,255,255,0.05); transition: transform 0.5s, border-color 0.5s;
         }
 
-        .grid {
-            display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px;
-            width: 85vw; height: 85vw; max-width: 400px; max-height: 400px;
-        }
+        .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; width: 85vw; height: 85vw; max-width: 400px; max-height: 400px; transition: transform 0.6s ease; }
+        .mirror-dim { transform: scaleX(-1); }
 
-        .card {
-            position: relative; width: 100%; height: 100%;
-            transform-style: preserve-3d; transition: transform 0.4s, opacity 0.4s;
-            cursor: pointer;
-        }
-        
-        .card-face {
-            position: absolute; width: 100%; height: 100%;
-            backface-visibility: hidden; border-radius: 10px;
-            display: flex; justify-content: center; align-items: center;
-            font-size: 28px; border: 1px solid rgba(255,255,255,0.15);
-        }
-
-        .front { background: rgba(255,255,255,0.05); font-family: var(--font-tech); color: rgba(255,255,255,0.2); }
-        .back { background: #fff; transform: rotateY(180deg); color: #222; box-shadow: 0 0 15px rgba(255,255,255,0.5); }
+        .card { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform 0.4s, opacity 0.4s; cursor: pointer; }
+        .card-face { position: absolute; width: 100%; height: 100%; backface-visibility: hidden; border-radius: 10px; display: flex; justify-content: center; align-items: center; font-size: 28px; border: 1px solid rgba(255,255,255,0.15); transition: 0.3s; }
+        .front { background: rgba(255,255,255,0.05); font-family: var(--font-tech); color: rgba(255,255,255,0.2); box-shadow: inset 0 0 10px rgba(255,255,255,0.05); }
+        .back { background: #fff; transform: rotateY(180deg); color: #222; box-shadow: 0 0 15px var(--realm-color); border: 2px solid var(--realm-color); }
         
         .card.flipped { transform: rotateY(180deg); }
         .card.matched { opacity: 0; pointer-events: none; transform: rotateY(180deg) scale(0.5); }
-        
-        /* Special States */
+        .card.quantum-locked .back { background: #000; color: #00ffff; border: 2px solid #00ffff; box-shadow: 0 0 25px #00ffff; }
         .card.ember .front { border: 2px solid #ff4d4d; box-shadow: inset 0 0 20px #ff4d4d; animation: pulseRed 0.5s infinite; }
         @keyframes pulseRed { 0% { opacity: 1; } 50% { opacity: 0.5; } 100% { opacity: 1; } }
 
-        /* --- MODALS --- */
-        .modal-overlay {
-            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(0,0,0,0.9); z-index: 100;
-            display: none; align-items: center; justify-content: center; backdrop-filter: blur(10px);
-        }
+        /* --- MODALS & FORMS --- */
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); z-index: 100; display: none; align-items: center; justify-content: center; backdrop-filter: blur(10px); }
+        .modal-box { background: linear-gradient(135deg, #1a1a1a, #2a2a2a); padding: 30px; border-radius: 20px; text-align: center; max-width: 450px; width: 90%; border: 1px solid rgba(255,255,255,0.2); box-shadow: 0 0 50px rgba(0,0,0,0.5); animation: slideUp 0.4s ease-out; }
         
-        .modal-box {
-            background: linear-gradient(135deg, #1a1a1a, #2a2a2a);
-            padding: 30px; border-radius: 20px; text-align: center; max-width: 450px; width: 90%;
-            border: 1px solid rgba(255,255,255,0.2); box-shadow: 0 0 50px rgba(0,0,0,0.5);
-            animation: slideUp 0.4s ease-out;
-        }
-
         h2 { font-family: var(--font-tech); margin: 0 0 15px; font-size: 24px; color: #fff; }
         p { line-height: 1.6; color: #ccc; margin-bottom: 25px; font-size: 15px; }
         .modal-hint { background: rgba(255,255,255,0.1); padding: 10px; border-radius: 8px; font-size: 13px; color: #aaa; margin-bottom: 20px; border-left: 3px solid #fff; }
 
-        .btn {
-            border: none; padding: 12px 35px; border-radius: 30px;
-            font-family: var(--font-tech); font-weight: 700; font-size: 14px;
-            cursor: pointer; transition: 0.2s; text-transform: uppercase; margin: 5px;
-        }
+        /* Form Inputs */
+        .input-group { margin-bottom: 15px; text-align: left; }
+        .input-group label { display: block; font-size: 12px; color: #888; font-weight: 700; letter-spacing: 1px; margin-bottom: 5px; text-transform: uppercase; }
+        .input-field { width: 100%; background: rgba(0,0,0,0.5); border: 1px solid #444; color: white; padding: 12px 15px; border-radius: 8px; font-family: var(--font-ui); font-size: 16px; outline: none; transition: 0.3s; }
+        .input-field:focus { border-color: #00f2fe; box-shadow: 0 0 10px rgba(0, 242, 254, 0.2); }
+
+        .btn { border: none; padding: 12px 35px; border-radius: 30px; font-family: var(--font-tech); font-weight: 700; font-size: 14px; cursor: pointer; transition: 0.2s; text-transform: uppercase; margin: 5px; }
         .btn-primary { background: white; color: black; box-shadow: 0 0 15px rgba(255,255,255,0.3); }
         .btn-primary:hover { transform: scale(1.05); }
         .btn-sec { background: transparent; border: 1px solid rgba(255,255,255,0.3); color: white; }
+
+        /* LEADERBOARD TABLE */
+        .lb-table-wrap { max-height: 300px; overflow-y: auto; margin-bottom: 20px; border-radius: 8px; background: rgba(0,0,0,0.3); }
+        .lb-table { width: 100%; border-collapse: collapse; text-align: left; font-size: 14px; }
+        .lb-table th { background: rgba(255,255,255,0.1); padding: 10px; font-family: var(--font-tech); font-size: 11px; color: #aaa; position: sticky; top: 0; }
+        .lb-table td { padding: 12px 10px; border-bottom: 1px solid rgba(255,255,255,0.05); color: #ddd; }
+        .lb-rank-1 { color: #ffd700 !important; font-weight: 700; }
+        .lb-rank-2 { color: #c0c0c0 !important; font-weight: 700; }
+        .lb-rank-3 { color: #cd7f32 !important; font-weight: 700; }
 
         @keyframes slideUp { from { transform: translateY(30px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
 
@@ -171,15 +158,29 @@
 
     <div class="app">
         <div class="header">
-            <div class="logo">ECO-MEMORY: PRISM</div>
-            <div class="hud-pill">
-                <div class="hud-dot" id="status-dot"></div>
-                <span id="hud-text">SYSTEM READY</span>
+            <div class="logo">ECO-MEMORY</div>
+            <div class="header-controls">
+                <button class="rank-btn" onclick="openLeaderboard()">GLOBAL RANKINGS</button>
+                <div class="hud-pill">
+                    <div class="hud-dot" id="status-dot"></div>
+                    <span id="hud-text">LIFETIME: 0h 0m</span>
+                </div>
             </div>
         </div>
 
         <div id="menu-screen">
+            <div class="player-tag" id="player-display-tag">CONNECTING...</div>
             <div class="mode-scroll">
+                <div class="realm-card card-mugen" onclick="selectRealm('mugen')">
+                    <span class="realm-icon">👁️</span>
+                    <div class="realm-title">MUGEN</div>
+                    <div class="realm-desc">Mirror Dimension Twist</div>
+                </div>
+                <div class="realm-card card-schrodinger" onclick="selectRealm('schrodinger')">
+                    <span class="realm-icon">⚛️</span>
+                    <div class="realm-title">SCHRÖDINGER</div>
+                    <div class="realm-desc">Quantum Superposition</div>
+                </div>
                 <div class="realm-card card-odyssey" onclick="selectRealm('odyssey')">
                     <span class="realm-icon">🚀</span>
                     <div class="realm-title">ODYSSEY</div>
@@ -190,32 +191,32 @@
                     <div class="realm-title">LOVE'S LABYRINTH</div>
                     <div class="realm-desc">Shuffle Twist</div>
                 </div>
-                <div class="realm-card" onclick="selectRealm('quake')">
+                <div class="realm-card card-flow" onclick="selectRealm('flow')">
+                    <span class="realm-icon">🌊</span>
+                    <div class="realm-title">FLOW</div>
+                    <div class="realm-desc">Current Twist (Fast)</div>
+                </div>
+                <div class="realm-card card-quake" onclick="selectRealm('quake')">
                     <span class="realm-icon">🌋</span>
                     <div class="realm-title">QUAKE</div>
                     <div class="realm-desc">Aftershock Twist</div>
                 </div>
-                <div class="realm-card" onclick="selectRealm('wildfire')">
+                <div class="realm-card card-wildfire" onclick="selectRealm('wildfire')">
                     <span class="realm-icon">🔥</span>
                     <div class="realm-title">WILDFIRE</div>
                     <div class="realm-desc">Ember Trap Twist</div>
                 </div>
-                <div class="realm-card" onclick="selectRealm('eclipse')">
+                <div class="realm-card card-eclipse" onclick="selectRealm('eclipse')">
                     <span class="realm-icon">🌑</span>
                     <div class="realm-title">ECLIPSE</div>
                     <div class="realm-desc">Darkness Twist</div>
                 </div>
-                <div class="realm-card" onclick="selectRealm('flow')">
-                    <span class="realm-icon">🌊</span>
-                    <div class="realm-title">FLOW</div>
-                    <div class="realm-desc">Current Twist</div>
-                </div>
-                <div class="realm-card" onclick="selectRealm('bloom')">
+                <div class="realm-card card-bloom" onclick="selectRealm('bloom')">
                     <span class="realm-icon">🧘</span>
                     <div class="realm-title">SERENITY</div>
-                    <div class="realm-desc">Relaxation (No Twist)</div>
+                    <div class="realm-desc">Relaxation</div>
                 </div>
-                <div class="realm-card" onclick="selectRealm('zenith')">
+                <div class="realm-card card-zenith" onclick="selectRealm('zenith')">
                     <span class="realm-icon">☁️</span>
                     <div class="realm-title">ZENITH</div>
                     <div class="realm-desc">Standard Infinite</div>
@@ -227,7 +228,7 @@
             <div class="grid-frame" id="grid-container">
                 <div class="grid" id="grid"></div>
             </div>
-            <button class="btn btn-sec" onclick="goHome()" style="margin-top: 20px;">ABORT MISSION</button>
+            <button class="btn btn-sec" onclick="goHome()" style="margin-top: 30px; border-color: var(--realm-color); color: var(--realm-color);">ABORT MISSION</button>
         </div>
     </div>
 
@@ -237,330 +238,417 @@
             <p id="modal-desc">...</p>
             <div id="modal-hint" class="modal-hint">HINT: ...</div>
             <button class="btn btn-primary" onclick="launchGame()">INITIATE</button>
-            <button class="btn btn-sec" onclick="closeModal()">BACK</button>
+            <button class="btn btn-sec" onclick="closeModal('modal-overlay')">BACK</button>
         </div>
     </div>
 
-    <div id="welcome-modal" class="modal-overlay">
-        <div class="modal-box" style="border-color: #00f2fe; box-shadow: 0 0 50px rgba(0, 242, 254, 0.2);">
-            <h2 style="color: #00f2fe;">WELCOME, TRAVELER</h2>
-            <p>You have entered the Prism. Each realm contains a unique anomaly.</p>
-            <p><strong>Odyssey:</strong> Gravity collapses the board.<br>
-            <strong>Love:</strong> Success shuffles the rest.<br>
-            <strong>Quake:</strong> Hesitation causes shifts.</p>
-            <button class="btn btn-primary" onclick="closeWelcome()">ENTER PRISM</button>
+    <div id="reg-modal" class="modal-overlay">
+        <div class="modal-box" style="border-color: #00f2fe; box-shadow: 0 0 40px rgba(0, 242, 254, 0.2);">
+            <h2 style="color: #00f2fe;">TRAVELER REGISTRATION</h2>
+            <p>Establish your identity to enter the global rankings.</p>
+            
+            <div class="input-group">
+                <label>Display Name (Required)</label>
+                <input type="text" id="reg-name" class="input-field" placeholder="e.g., Phantom_99" autocomplete="off">
+            </div>
+            <div class="input-group" style="margin-bottom: 30px;">
+                <label>Email Address (Optional)</label>
+                <input type="email" id="reg-email" class="input-field" placeholder="For account recovery" autocomplete="off">
+            </div>
+
+            <button class="btn btn-primary" onclick="registerPlayer()" style="width: 100%;">ENTER THE PRISM</button>
+        </div>
+    </div>
+
+    <div id="leaderboard-modal" class="modal-overlay">
+        <div class="modal-box" style="max-width: 600px;">
+            <h2>GLOBAL RANKINGS</h2>
+            <p style="margin-bottom: 15px;">Fastest Anomaly Clearances</p>
+            
+            <div class="lb-table-wrap">
+                <table class="lb-table">
+                    <thead>
+                        <tr>
+                            <th>RANK</th>
+                            <th>TRAVELER</th>
+                            <th>REALM</th>
+                            <th>TIME TAKEN</th>
+                        </tr>
+                    </thead>
+                    <tbody id="lb-body">
+                        </tbody>
+                </table>
+            </div>
+
+            <button class="btn btn-sec" onclick="closeModal('leaderboard-modal')">CLOSE</button>
         </div>
     </div>
 
     <script>
-        // --- CONFIGURATION ---
+        // --- 1. FIREBASE INITIALIZATION ---
+        const firebaseConfig = {
+            apiKey: "AIzaSyCnU5R7LC2GgUAB2oldoXCCaLRKFLOrgcI",
+            authDomain: "eco-memory.firebaseapp.com",
+            projectId: "eco-memory",
+            storageBucket: "eco-memory.firebasestorage.app",
+            messagingSenderId: "491984763384",
+            appId: "1:491984763384:web:29f5fa0c63037f3228be0d",
+            measurementId: "G-Y7DX1DD8FS"
+        };
+        
+        // Initialize Firebase
+        if (!firebase.apps.length) {
+            firebase.initializeApp(firebaseConfig);
+        }
+        const db = firebase.database();
+
+
+        // --- NETWORK / PLAYER IDENTITY SYSTEM ---
+        let currentPlayer = JSON.parse(localStorage.getItem('eco_player'));
+
+        function initAuth() {
+            if (!currentPlayer) {
+                document.getElementById('reg-modal').style.display = 'flex';
+            } else {
+                document.getElementById('player-display-tag').innerText = `ID: ${currentPlayer.id} | ${currentPlayer.name}`;
+            }
+        }
+
+        function registerPlayer() {
+            const nameInput = document.getElementById('reg-name').value.trim();
+            const emailInput = document.getElementById('reg-email').value.trim();
+
+            if (!nameInput) {
+                alert("A Display Name is required to enter the Prism.");
+                return;
+            }
+
+            // Generate Unique Hex ID
+            const hexTag = Math.floor(Math.random()*16777215).toString(16).toUpperCase().padStart(6, '0');
+            const finalId = `Player_#${hexTag}`;
+
+            currentPlayer = {
+                id: finalId,
+                name: nameInput,
+                email: emailInput || null,
+                registeredAt: Date.now()
+            };
+
+            // Save locally and push to database
+            localStorage.setItem('eco_player', JSON.stringify(currentPlayer));
+            db.ref('travelers/' + currentPlayer.id).set(currentPlayer);
+
+            document.getElementById('reg-modal').style.display = 'none';
+            document.getElementById('player-display-tag').innerText = `ID: ${currentPlayer.id} | ${currentPlayer.name}`;
+        }
+
+        // --- LEADERBOARD (Firebase Logic) ---
+        function openLeaderboard() {
+            const tbody = document.getElementById('lb-body');
+            tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;">Intercepting Network Signals...</td></tr>';
+            document.getElementById('leaderboard-modal').style.display = 'flex';
+
+            db.ref('scores').orderByChild('timeTaken').limitToFirst(15).once('value', (snapshot) => {
+                tbody.innerHTML = '';
+                if (!snapshot.exists()) {
+                    tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;">No anomalies have been cleared yet.</td></tr>';
+                    return;
+                }
+
+                let scores = [];
+                snapshot.forEach(child => { scores.push(child.val()); });
+                
+                scores.sort((a,b) => a.timeTaken - b.timeTaken);
+
+                scores.forEach((p, index) => {
+                    let rankClass = '';
+                    if(index === 0) rankClass = 'lb-rank-1';
+                    else if(index === 1) rankClass = 'lb-rank-2';
+                    else if(index === 2) rankClass = 'lb-rank-3';
+
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td class="${rankClass}">#${index + 1}</td>
+                        <td style="font-weight:bold;">${p.playerName}</td>
+                        <td style="color:${REALMS[p.realm].color}; text-shadow: 0 0 5px ${REALMS[p.realm].color};">${p.realm.toUpperCase()}</td>
+                        <td style="font-family:var(--font-tech);">${p.timeTaken}s</td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            }, (error) => {
+                tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; color:red;">Database Connection Failed. Check Firebase Rules.</td></tr>';
+            });
+        }
+
+
+        // --- CONFIGURATION & LORE ---
         const ICONS_BASE = ['🌱','🍄','💎','🔮','⚡','🧬','🧿','🧸','🌹','🗡️','🩸','🕸️','🚀','🪐','👽','☄️'];
         const ICONS_ZEN = ['🪷','🍃','🎋','🎐','☁️','🦢','🧘','🍵'];
         const ICONS_LOVE = ['💔','💍','🍷','💋','🔒','🥀','🔪','🩸'];
+        const ICONS_MUGEN = ['👁️','⚔️','🦊','⛩️','👺','🐉','🌙','🌸'];
+        const ICONS_QUANTUM = ['⚛️','💠','🌀','🌌','🧬','🪩','👁️‍🗨️','⏳'];
         
         const REALMS = {
-            odyssey: { 
-                title: "ODYSSEY", 
-                desc: "⚠ GRAVITY ANOMALY: When you find a match, the cards are removed and the remaining cards collapse to fill the empty space.", 
-                hint: "Twist: The grid layout changes after every success.", color: '#c471ed', type: 'galaxy' 
-            },
-            love: { 
-                title: "LOVE'S LABYRINTH", 
-                desc: "⚠ CHAOS ANOMALY: Whenever you successfully find a pair, the remaining unmatched cards immediately shuffle positions.", 
-                hint: "Twist: You cannot memorize future moves. Hunt one pair at a time.", color: '#ff0040', type: 'heart' 
-            },
-            quake: { 
-                title: "QUAKE", 
-                desc: "⚠ AFTERSHOCK ANOMALY: The ground is unstable. If you hesitate for more than 3 seconds between moves, the board shifts.", 
-                hint: "Twist: Speed is forced. Do not stop.", color: '#a8a8a8', type: 'earth' 
-            },
-            wildfire: { 
-                title: "WILDFIRE", 
-                desc: "⚠ EMBER ANOMALY: Cards will randomly catch fire. Clicking a burning card penalizes your time by 5 seconds.", 
-                hint: "Twist: Watch for red glows. Patience saves time.", color: '#ff4d4d', type: 'fire' 
-            },
-            eclipse: { 
-                title: "ECLIPSE", 
-                desc: "⚠ PHOTON ANOMALY: The realm runs on light. Every mismatch dims the screen. Too many mistakes equals total darkness.", 
-                hint: "Twist: Visibility is your life bar.", color: '#fff', type: 'dark' 
-            },
-            flow: { 
-                title: "FLOW", 
-                desc: "⚠ CURRENT ANOMALY: The ocean rotates. Every 10 seconds, the entire board rotates 90 degrees.", 
-                hint: "Twist: Adjust your mental map as the board spins.", color: '#00f2fe', type: 'water' 
-            },
-            bloom: { 
-                title: "SERENITY", 
-                desc: "A safe haven. No anomalies. No timers. Just the Northern Lights and peace.", 
-                hint: "Relax.", color: '#76b852', type: 'bloom' 
-            },
+            mugen: { title: "MUGEN", desc: "⚠ ILLUSION ANOMALY: The Domain is cursed. Every successful match mirrors the dimension.", hint: "Twist: Spatial memory inverted.", color: '#ff0044', type: 'mugen' },
+            schrodinger: { title: "SCHRÖDINGER", desc: "⚠ QUANTUM ANOMALY: Cards exist in superposition. Click a second time to lock the state.", hint: "Twist: Lock on the EXACT same icon.", color: '#00ffff', type: 'quantum' },
+            odyssey: { title: "ODYSSEY", desc: "⚠ GRAVITY ANOMALY: Remaining cards collapse to fill empty space.", hint: "Twist: Grid layout changes.", color: '#c471ed', type: 'galaxy' },
+            love: { title: "LOVE'S LABYRINTH", desc: "⚠ CHAOS ANOMALY: Successful pairs shuffle unmatched cards.", hint: "Twist: You cannot memorize future moves.", color: '#ff0040', type: 'heart' },
+            flow: { title: "FLOW", desc: "⚠ CURRENT ANOMALY: The ocean rotates every 5 seconds.", hint: "Twist: Fast adjustments required.", color: '#00f2fe', type: 'water' },
+            quake: { title: "QUAKE", desc: "⚠ AFTERSHOCK ANOMALY: If you hesitate >3 seconds, the board shifts.", hint: "Twist: Speed is forced.", color: '#f39c12', type: 'earth' },
+            wildfire: { title: "WILDFIRE", desc: "⚠ EMBER ANOMALY: Cards catch fire. Clicking burning cards penalizes time.", hint: "Twist: Patience saves time.", color: '#ff4d4d', type: 'fire' },
+            eclipse: { title: "ECLIPSE", desc: "⚠ PHOTON ANOMALY: Mismatches dim the screen.", hint: "Twist: Visibility is your life.", color: '#ffffff', type: 'dark' },
+            bloom: { title: "SERENITY", desc: "A safe haven. No anomalies. Just peace.", hint: "Relax.", color: '#76b852', type: 'bloom' },
             zenith: { title: "ZENITH", desc: "Infinite play. Standard rules.", hint: "Practice here.", color: '#56CCF2', type: 'air' }
         };
 
-        // --- STATE ---
+        // --- STATE ENGINE ---
         let currentRealm = null;
-        let currentLevel = 1;
         let cards = [], flipped = [], matched = 0;
         let isLocked = false;
         let gameTimer = null, twistTimer = null, idleTimer = null;
         let timeLeft = 0;
+        let maxTime = 0; // Added for database time calculation
         let brightness = 1.0;
+
+        // --- CHRONO-CORE ---
+        let lifetimeSeconds = parseInt(localStorage.getItem('eco_lifetime')) || 0;
+        let lifeTimerInt;
+        function startLifetime() {
+            clearInterval(lifeTimerInt); updateLifetimeUI();
+            lifeTimerInt = setInterval(() => { lifetimeSeconds++; localStorage.setItem('eco_lifetime', lifetimeSeconds); updateLifetimeUI(); }, 1000);
+        }
+        function updateLifetimeUI() {
+            const h = Math.floor(lifetimeSeconds / 3600); const m = Math.floor((lifetimeSeconds % 3600) / 60);
+            document.getElementById('hud-text').innerText = `LIFETIME: ${h}h ${m}m`;
+        }
 
         // --- INIT ---
         window.onload = () => {
-            if(!localStorage.getItem('prism_welcome_v2')) document.getElementById('welcome-modal').style.display = 'flex';
+            initAuth(); // Check for player ID
             resizeCanvas();
+            startLifetime();
+            document.documentElement.style.setProperty('--realm-color', '#ffffff');
         };
-        function closeWelcome() {
-            localStorage.setItem('prism_welcome_v2', 'true');
-            document.getElementById('welcome-modal').style.display = 'none';
-        }
 
-        // --- FX ENGINE ---
+        // --- FX ENGINE (CANVAS) ---
         const canvas = document.getElementById('fx-canvas');
         const ctx = canvas.getContext('2d');
-        let particles = [];
-        let animId;
+        let particles = [], qNodes = []; let animId;
         function resizeCanvas() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
         window.onresize = resizeCanvas;
 
-        class Particle {
-            constructor(type) { this.init(type); }
-            init(type) {
-                this.type = type;
-                this.x = Math.random() * canvas.width;
-                this.y = Math.random() * canvas.height;
-                this.size = Math.random() * 3 + 1;
-                this.alpha = Math.random() * 0.5 + 0.2;
-                this.speedX = (Math.random() - 0.5) * 1;
-                this.speedY = (Math.random() - 0.5) * 1;
-                this.color = '255,255,255';
-
-                if(type === 'heart') { this.color = '255,0,50'; this.speedY = -1; this.char = '💔'; this.size = 15; }
-                else if (type === 'fire') { this.color = '255,100,0'; this.speedY = -2; }
-                else if (type === 'bloom') { this.color = '100,255,200'; this.speedY = -0.2; this.size = Math.random()*20+5; this.alpha = 0.05; }
-            }
-            update() {
-                this.x += this.speedX; this.y += this.speedY;
-                if(this.x > canvas.width || this.y < 0 || this.y > canvas.height) this.init(this.type);
-            }
-            draw() {
-                ctx.globalAlpha = this.alpha;
-                ctx.fillStyle = `rgb(${this.color})`;
-                if(this.type === 'heart') { ctx.font = `${this.size}px serif`; ctx.fillText(this.char, this.x, this.y); }
-                else { ctx.beginPath(); ctx.arc(this.x, this.y, this.size, 0, Math.PI*2); ctx.fill(); }
-            }
-        }
         function startFX(type) {
-            cancelAnimationFrame(animId); particles = [];
-            let count = (type === 'bloom') ? 30 : 80;
-            for(let i=0; i<count; i++) particles.push(new Particle(type));
-            function loop() { ctx.clearRect(0,0,canvas.width,canvas.height); particles.forEach(p => { p.update(); p.draw(); }); animId = requestAnimationFrame(loop); }
-            loop();
+            cancelAnimationFrame(animId); particles = []; qNodes = [];
+            ctx.clearRect(0,0,canvas.width,canvas.height);
+
+            if (type === 'mugen') {
+                let angle = 0;
+                function drawMugen() {
+                    ctx.clearRect(0,0,canvas.width,canvas.height);
+                    ctx.save(); ctx.translate(canvas.width/2, canvas.height/2);
+                    ctx.rotate(angle); angle += 0.005;
+                    ctx.strokeStyle = 'rgba(255, 0, 68, 0.4)'; ctx.lineWidth = 2;
+                    ctx.beginPath(); ctx.arc(0,0, 200, 0, Math.PI*2); ctx.stroke();
+                    ctx.beginPath(); ctx.arc(0,0, 180, 0, Math.PI*2); ctx.stroke();
+                    ctx.beginPath();
+                    for(let i=0; i<8; i++) {
+                        ctx.lineTo(Math.cos(i*Math.PI*2/8)*200, Math.sin(i*Math.PI*2/8)*200);
+                        ctx.lineTo(Math.cos((i+3)*Math.PI*2/8)*200, Math.sin((i+3)*Math.PI*2/8)*200);
+                    }
+                    ctx.stroke(); ctx.restore(); animId = requestAnimationFrame(drawMugen);
+                } drawMugen();
+            } 
+            else if (type === 'quantum') {
+                qNodes = Array.from({length: 50}, () => ({x: Math.random()*canvas.width, y: Math.random()*canvas.height, vx: (Math.random()-0.5)*1.5, vy: (Math.random()-0.5)*1.5}));
+                function drawQuantum() {
+                    ctx.clearRect(0,0,canvas.width,canvas.height);
+                    ctx.fillStyle = '#00ffff'; ctx.strokeStyle = 'rgba(0, 255, 255, 0.15)';
+                    qNodes.forEach(n => {
+                        n.x += n.vx; n.y += n.vy;
+                        if(n.x<0||n.x>canvas.width) n.vx*=-1; if(n.y<0||n.y>canvas.height) n.vy*=-1;
+                        ctx.beginPath(); ctx.arc(n.x, n.y, 1.5, 0, Math.PI*2); ctx.fill();
+                    });
+                    for(let i=0; i<qNodes.length; i++) {
+                        for(let j=i+1; j<qNodes.length; j++) {
+                            let d = Math.hypot(qNodes[i].x-qNodes[j].x, qNodes[i].y-qNodes[j].y);
+                            if(d < 120) { ctx.beginPath(); ctx.moveTo(qNodes[i].x, qNodes[i].y); ctx.lineTo(qNodes[j].x, qNodes[j].y); ctx.stroke(); }
+                        }
+                    }
+                    animId = requestAnimationFrame(drawQuantum);
+                } drawQuantum();
+            }
+            else {
+                class Particle {
+                    constructor(t) { this.type=t; this.init(); }
+                    init() {
+                        this.x = Math.random()*canvas.width; this.y = Math.random()*canvas.height;
+                        this.s = Math.random()*3+1; this.a = Math.random()*0.5+0.2;
+                        this.vx = (Math.random()-0.5)*1; this.vy = (Math.random()-0.5)*1; this.c = '255,255,255';
+                        if(this.type === 'heart') { this.c='255,0,50'; this.vy=-1; this.char='💔'; this.s=15; }
+                        else if (this.type === 'fire') { this.c='255,100,0'; this.vy=-2; }
+                        else if (this.type === 'bloom') { this.c='100,255,200'; this.vy=-0.2; this.s=Math.random()*20+5; this.a=0.05; }
+                    }
+                    update() { this.x+=this.vx; this.y+=this.vy; if(this.x>canvas.width||this.y<0||this.y>canvas.height) this.init(); }
+                    draw() {
+                        ctx.globalAlpha = this.a; ctx.fillStyle = `rgb(${this.c})`;
+                        if(this.type==='heart') { ctx.font=`${this.s}px serif`; ctx.fillText(this.char, this.x, this.y); }
+                        else { ctx.beginPath(); ctx.arc(this.x, this.y, this.s, 0, Math.PI*2); ctx.fill(); }
+                    }
+                }
+                let count = (type === 'bloom') ? 30 : 80;
+                for(let i=0; i<count; i++) particles.push(new Particle(type));
+                function loop() { ctx.clearRect(0,0,canvas.width,canvas.height); particles.forEach(p => { p.update(); p.draw(); }); animId = requestAnimationFrame(loop); }
+                loop();
+            }
         }
 
         // --- MENU LOGIC ---
         function selectRealm(key) {
-            currentRealm = key;
-            const data = REALMS[key];
-            document.body.setAttribute('data-realm', key);
-            
-            document.getElementById('modal-title').innerText = data.title;
-            document.getElementById('modal-title').style.color = data.color;
-            document.getElementById('modal-desc').innerText = data.desc;
-            document.getElementById('modal-hint').innerText = data.hint;
+            currentRealm = key; const data = REALMS[key];
+            document.body.setAttribute('data-realm', key); document.documentElement.style.setProperty('--realm-color', data.color);
+            document.getElementById('modal-title').innerText = data.title; document.getElementById('modal-title').style.color = data.color;
+            document.getElementById('modal-desc').innerText = data.desc; document.getElementById('modal-hint').innerText = data.hint;
             document.getElementById('modal-overlay').style.display = 'flex';
             startFX(data.type);
         }
-        function closeModal() { document.getElementById('modal-overlay').style.display = 'none'; document.body.setAttribute('data-realm', 'default'); startFX('air'); }
+        
+        function closeModal(id) { 
+            document.getElementById(id).style.display = 'none'; 
+            if(id === 'modal-overlay') {
+                document.body.setAttribute('data-realm', 'default'); document.documentElement.style.setProperty('--realm-color', '#ffffff'); startFX('air'); 
+            }
+        }
+
         function goHome() {
             clearInterval(gameTimer); clearInterval(twistTimer); clearInterval(idleTimer);
-            document.getElementById('game-screen').style.display = 'none';
-            document.getElementById('menu-screen').style.display = 'flex';
-            document.body.style.filter = "brightness(1)";
-            document.getElementById('grid-container').style.transform = "rotate(0deg)";
-            startFX('air');
+            document.getElementById('game-screen').style.display = 'none'; document.getElementById('menu-screen').style.display = 'flex';
+            document.body.style.filter = "brightness(1)"; document.getElementById('grid-container').style.transform = "rotate(0deg) scaleX(1)";
+            document.getElementById('grid').classList.remove('mirror-dim');
+            cards.forEach(c => clearInterval(c.dataset.flickerInt)); startLifetime(); closeModal('modal-overlay');
         }
 
         function launchGame() {
-            document.getElementById('modal-overlay').style.display = 'none';
-            document.getElementById('menu-screen').style.display = 'none';
-            document.getElementById('game-screen').style.display = 'flex';
-            
-            brightness = 1.0; document.body.style.filter = "brightness(1)";
-            document.getElementById('hud-text').innerText = REALMS[currentRealm].title;
-            document.getElementById('status-dot').style.background = REALMS[currentRealm].color;
-
-            if(currentRealm === 'odyssey') setupOdyssey();
-            else setupBoard();
+            clearInterval(lifeTimerInt); 
+            document.getElementById('modal-overlay').style.display = 'none'; document.getElementById('menu-screen').style.display = 'none'; document.getElementById('game-screen').style.display = 'flex';
+            brightness = 1.0; document.body.style.filter = "brightness(1)"; document.getElementById('hud-text').innerText = REALMS[currentRealm].title;
+            if(currentRealm === 'odyssey') setupOdyssey(); else setupBoard();
         }
 
         // --- GAME LOGIC ---
-        function setupOdyssey() {
-            startTimer(60);
-            createGrid(ICONS_BASE.slice(0, 8));
-        }
-
+        function setupOdyssey() { startTimer(60); createGrid(ICONS_BASE.slice(0, 8)); }
         function setupBoard() {
             let icons = ICONS_BASE.slice(0, 8);
-            if(currentRealm === 'love') icons = ICONS_LOVE;
-            if(currentRealm === 'bloom') icons = ICONS_ZEN;
+            if(currentRealm === 'love') icons = ICONS_LOVE; if(currentRealm === 'bloom') icons = ICONS_ZEN;
+            if(currentRealm === 'mugen') icons = ICONS_MUGEN; if(currentRealm === 'schrodinger') icons = ICONS_QUANTUM;
             createGrid(icons);
-
-            // Twist Initialization
             if(currentRealm === 'wildfire') { startTimer(40); twistTimer = setInterval(igniteEmber, 4000); }
             else if(currentRealm === 'quake') { startTimer(60); resetIdleTimer(); }
-            else if(currentRealm === 'flow') { startTimer(60); twistTimer = setInterval(rotateFlow, 10000); }
-            else if(currentRealm === 'eclipse') { startTimer(60); }
-            else if(currentRealm === 'love') { startTimer(60); }
+            else if(currentRealm === 'flow') { startTimer(60); twistTimer = setInterval(rotateFlow, 5000); }
+            else if(currentRealm !== 'bloom') { startTimer(60); }
         }
 
         function createGrid(icons) {
-            const grid = document.getElementById('grid');
-            grid.innerHTML = '';
+            const grid = document.getElementById('grid'); grid.innerHTML = '';
             cards = []; flipped = []; matched = 0; isLocked = false;
-            
-            let deck = [...icons, ...icons];
-            deck.sort(() => Math.random() - 0.5);
+            let deck = [...icons, ...icons]; deck.sort(() => Math.random() - 0.5);
 
             deck.forEach(icon => {
-                let card = document.createElement('div');
-                card.className = 'card';
+                let card = document.createElement('div'); card.className = 'card';
                 card.innerHTML = `<div class="card-face front"></div><div class="card-face back">${icon}</div>`;
+                if(currentRealm === 'schrodinger') {
+                    card.dataset.icon1 = icon; let fakes = ICONS_QUANTUM.filter(i => i !== icon);
+                    card.dataset.icon2 = fakes[Math.floor(Math.random() * fakes.length)]; card.dataset.locked = "false";
+                }
                 card.onclick = () => flipCard(card, icon);
-                grid.appendChild(card);
-                cards.push(card);
+                grid.appendChild(card); cards.push(card);
             });
-            
-            if(currentRealm === 'quake') {
-                // Quake Initial Peek (1.3s)
-                isLocked = true;
-                cards.forEach(c => c.classList.add('flipped'));
-                setTimeout(() => { cards.forEach(c => c.classList.remove('flipped')); isLocked = false; }, 1300);
-            }
+            if(currentRealm === 'quake') { isLocked = true; cards.forEach(c => c.classList.add('flipped')); setTimeout(() => { cards.forEach(c => c.classList.remove('flipped')); isLocked = false; }, 1300); }
         }
 
-        function flipCard(card, icon) {
-            if(isLocked || card.classList.contains('flipped') || card.classList.contains('matched')) return;
+        function flipCard(card, trueIcon) {
+            if(isLocked || card.classList.contains('matched')) return;
 
-            // Wildfire Ember Trap Check
-            if(currentRealm === 'wildfire' && card.classList.contains('ember')) {
-                timeLeft -= 5; updateTimer();
-                card.classList.remove('ember');
-                flashRed();
+            if(currentRealm === 'schrodinger') {
+                if(!card.classList.contains('flipped')) {
+                    card.classList.add('flipped'); let i1 = card.dataset.icon1; let i2 = card.dataset.icon2; let back = card.querySelector('.back');
+                    card.dataset.flickerInt = setInterval(() => { back.innerText = back.innerText === i1 ? i2 : i1; }, 350);
+                } else if (card.dataset.locked === "false") {
+                    clearInterval(parseInt(card.dataset.flickerInt)); card.dataset.locked = "true"; card.classList.add('quantum-locked');
+                    flipped.push({card: card, icon: card.querySelector('.back').innerText});
+                    if(flipped.length === 2) { isLocked = true; setTimeout(checkMatch, 600); }
+                }
                 return;
             }
 
-            // Quake Idle Reset
+            if(card.classList.contains('flipped')) return;
+            if(currentRealm === 'wildfire' && card.classList.contains('ember')) { timeLeft -= 5; updateTimer(); card.classList.remove('ember'); flashRed(); return; }
             if(currentRealm === 'quake') resetIdleTimer();
 
-            card.classList.add('flipped');
-            flipped.push({card, icon});
-
-            if(flipped.length === 2) {
-                isLocked = true;
-                setTimeout(checkMatch, 600);
-            }
+            card.classList.add('flipped'); flipped.push({card, icon: trueIcon});
+            if(flipped.length === 2) { isLocked = true; setTimeout(checkMatch, 600); }
         }
 
         function checkMatch() {
             let [a, b] = flipped;
             if(a.icon === b.icon) {
-                // MATCH FOUND
-                a.card.classList.add('matched'); b.card.classList.add('matched');
-                matched++;
-
-                // --- POSITIVE TWISTS ---
-                if(currentRealm === 'odyssey') {
-                    // Gravity: Remove DOM elements after delay
-                    setTimeout(() => {
-                        a.card.style.display = 'none'; b.card.style.display = 'none';
-                    }, 400);
-                }
-                else if (currentRealm === 'love') {
-                    // Love: Shuffle remaining cards
-                    setTimeout(shuffleUnmatched, 400);
-                }
-                
-                if(currentRealm === 'wildfire') { timeLeft += 5; updateTimer(); }
+                a.card.classList.add('matched'); b.card.classList.add('matched'); matched++;
+                if(currentRealm === 'odyssey') { setTimeout(() => { a.card.style.display = 'none'; b.card.style.display = 'none'; }, 400); }
+                else if (currentRealm === 'love') { setTimeout(shuffleUnmatched, 400); }
+                else if (currentRealm === 'mugen') { document.getElementById('grid').classList.toggle('mirror-dim'); }
+                else if (currentRealm === 'wildfire') { timeLeft += 5; updateTimer(); }
                 if(matched === 8) win();
             } else {
-                // MISMATCH
                 a.card.classList.remove('flipped'); b.card.classList.remove('flipped');
-                
-                // --- NEGATIVE TWISTS ---
-                if(currentRealm === 'eclipse') {
-                    brightness -= 0.15;
-                    document.body.style.filter = `brightness(${brightness})`;
-                    if(brightness <= 0.1) { alert("LOST IN DARKNESS"); goHome(); }
+                if(currentRealm === 'schrodinger') {
+                    a.card.classList.remove('quantum-locked'); b.card.classList.remove('quantum-locked');
+                    a.card.dataset.locked = "false"; b.card.dataset.locked = "false";
                 }
-                else if(currentRealm === 'quake') {
-                    shiftPattern();
-                }
+                if(currentRealm === 'eclipse') { brightness -= 0.15; document.body.style.filter = `brightness(${brightness})`; if(brightness <= 0.1) { alert("LOST IN DARKNESS"); goHome(); } }
+                else if(currentRealm === 'quake') shiftPattern();
+                else if(currentRealm === 'schrodinger') { timeLeft -= 3; updateTimer(); flashRed(); }
             }
-            flipped = [];
-            isLocked = false;
+            flipped = []; isLocked = false;
         }
 
-        // --- SPECIFIC TWIST LOGIC ---
-        function shuffleUnmatched() {
-            const grid = document.getElementById('grid');
-            let unmatched = cards.filter(c => !c.classList.contains('matched'));
-            // Shuffle Array
-            for(let i = unmatched.length - 1; i > 0; i--){
-                const j = Math.floor(Math.random() * (i + 1));
-                grid.insertBefore(unmatched[j], unmatched[i]);
-            }
+        function shuffleUnmatched() { const grid = document.getElementById('grid'); let unmatched = cards.filter(c => !c.classList.contains('matched')); for(let i = unmatched.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); grid.insertBefore(unmatched[j], unmatched[i]); } }
+        function igniteEmber() { let active = cards.filter(c => !c.classList.contains('matched') && !c.classList.contains('flipped')); if(active.length > 0) { let target = active[Math.floor(Math.random() * active.length)]; target.classList.add('ember'); setTimeout(() => target.classList.remove('ember'), 3000); } }
+        function resetIdleTimer() { clearInterval(idleTimer); idleTimer = setInterval(shiftPattern, 3000); }
+        function shiftPattern() { const grid = document.getElementById('grid'); grid.insertBefore(grid.lastElementChild, grid.firstElementChild); document.getElementById('grid-container').style.transform = "translateX(5px)"; setTimeout(() => document.getElementById('grid-container').style.transform = "translateX(0)", 100); }
+        function rotateFlow() { let deg = document.getElementById('grid-container').style.transform.replace(/[^0-9\-]/g,'') || 0; document.getElementById('grid-container').style.transform = `rotate(${parseInt(deg) + 90}deg)`; }
+        function flashRed() { document.body.style.backgroundColor = 'red'; setTimeout(() => document.body.style.backgroundColor = '#050505', 100); }
+
+        function startTimer(sec) { 
+            maxTime = sec; 
+            timeLeft = sec; 
+            updateTimer(); 
+            clearInterval(gameTimer); 
+            gameTimer = setInterval(() => { 
+                timeLeft--; 
+                updateTimer(); 
+                if(timeLeft <= 0) { clearInterval(gameTimer); alert("REALM COLLAPSED"); goHome(); } 
+            }, 1000); 
         }
 
-        function igniteEmber() {
-            let active = cards.filter(c => !c.classList.contains('matched') && !c.classList.contains('flipped'));
-            if(active.length > 0) {
-                let target = active[Math.floor(Math.random() * active.length)];
-                target.classList.add('ember');
-                setTimeout(() => target.classList.remove('ember'), 3000);
-            }
-        }
-
-        function resetIdleTimer() {
-            clearInterval(idleTimer);
-            idleTimer = setInterval(() => {
-                shiftPattern(); // Aftershock
-            }, 3000);
-        }
-
-        function shiftPattern() {
-            const grid = document.getElementById('grid');
-            grid.insertBefore(grid.lastElementChild, grid.firstElementChild);
-            document.getElementById('grid-container').style.transform = "translateX(5px)";
-            setTimeout(() => document.getElementById('grid-container').style.transform = "translateX(0)", 100);
-        }
-
-        function rotateFlow() {
-            let deg = document.getElementById('grid-container').style.transform.replace(/[^0-9\-]/g,'') || 0;
-            let newDeg = parseInt(deg) + 90;
-            document.getElementById('grid-container').style.transform = `rotate(${newDeg}deg)`;
-        }
-
-        function flashRed() {
-            document.body.style.backgroundColor = 'red';
-            setTimeout(() => document.body.style.backgroundColor = '#050505', 100);
-        }
-
-        // --- CORE TIMER ---
-        function startTimer(sec) {
-            timeLeft = sec; updateTimer(); clearInterval(gameTimer);
-            gameTimer = setInterval(() => {
-                timeLeft--; updateTimer();
-                if(timeLeft <= 0) { clearInterval(gameTimer); alert("REALM COLLAPSED"); goHome(); }
-            }, 1000);
-        }
         function updateTimer() { document.getElementById('hud-text').innerText = `TIME: ${timeLeft}s`; }
-        function win() {
-            clearInterval(gameTimer); clearInterval(twistTimer); clearInterval(idleTimer);
-            setTimeout(() => { alert("ANOMALY STABILIZED. WELL DONE."); goHome(); }, 500);
-        }
 
+        function win() { 
+            clearInterval(gameTimer); clearInterval(twistTimer); clearInterval(idleTimer); 
+            cards.forEach(c => clearInterval(c.dataset.flickerInt)); 
+
+            const timeTaken = maxTime - timeLeft;
+            if(currentPlayer) {
+                const scoreData = {
+                    playerId: currentPlayer.id,
+                    playerName: currentPlayer.name,
+                    realm: currentRealm,
+                    timeTaken: timeTaken,
+                    timestamp: Date.now()
+                };
+                db.ref('scores').push(scoreData);
+            }
+
+            setTimeout(() => { alert(`ANOMALY STABILIZED. TIME TAKEN: ${timeTaken}s`); goHome(); }, 500); 
+        }
     </script>
 </body>
 </html>
