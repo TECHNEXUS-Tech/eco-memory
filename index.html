@@ -334,12 +334,19 @@
                 registeredAt: Date.now()
             };
 
-            // Save locally and push to database
-            localStorage.setItem('eco_player', JSON.stringify(currentPlayer));
-            db.ref('travelers/' + currentPlayer.id).set(currentPlayer);
-
+            // 1. UPDATE THE UI FIRST (Closes the modal instantly)
             document.getElementById('reg-modal').style.display = 'none';
             document.getElementById('player-display-tag').innerText = `ID: ${currentPlayer.id} | ${currentPlayer.name}`;
+
+            // 2. SAVE LOCALLY
+            localStorage.setItem('eco_player', JSON.stringify(currentPlayer));
+            
+            // 3. PUSH TO FIREBASE (Wrapped in try/catch to prevent game crashes)
+            try {
+                db.ref('travelers/' + currentPlayer.id).set(currentPlayer);
+            } catch (error) {
+                console.warn("Network Error: Could not save profile to database, but local play will continue.", error);
+            }
         }
 
         // --- LEADERBOARD (Firebase Logic) ---
@@ -407,7 +414,7 @@
         let isLocked = false;
         let gameTimer = null, twistTimer = null, idleTimer = null;
         let timeLeft = 0;
-        let maxTime = 0; // Added for database time calculation
+        let maxTime = 0; // Used for score calculation
         let brightness = 1.0;
 
         // --- CHRONO-CORE ---
@@ -424,7 +431,7 @@
 
         // --- INIT ---
         window.onload = () => {
-            initAuth(); // Check for player ID
+            initAuth();
             resizeCanvas();
             startLifetime();
             document.documentElement.style.setProperty('--realm-color', '#ffffff');
@@ -435,7 +442,6 @@
         const ctx = canvas.getContext('2d');
         let particles = [], qNodes = []; let animId;
         function resizeCanvas() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
-        window.onresize = resizeCanvas;
 
         function startFX(type) {
             cancelAnimationFrame(animId); particles = []; qNodes = [];
@@ -644,7 +650,12 @@
                     timeTaken: timeTaken,
                     timestamp: Date.now()
                 };
-                db.ref('scores').push(scoreData);
+                // Wrapped in try/catch to ensure game functions don't break if network drops
+                try {
+                    db.ref('scores').push(scoreData);
+                } catch(error) {
+                    console.warn("Could not push score to database.", error);
+                }
             }
 
             setTimeout(() => { alert(`ANOMALY STABILIZED. TIME TAKEN: ${timeTaken}s`); goHome(); }, 500); 
